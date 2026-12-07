@@ -32,6 +32,13 @@ flowchart LR
 6. **Seuranta ja opit**: tila päivittyy taulukkoon.
 7. **Inspect and adapt**: jos paikkaa ei tule, palaute ja retro, ja niiden perusteella muutos (ks. alla).
 
+## Tapahtumasta haastatteluun
+Kun Aino seuraa seminaaria tai konferenssia, hän lähettää diat ja muistiinpanot sitä mukaa kuin puhujat vaihtuvat.
+Claude tiivistää ne yhteen tiedostoon kolmeen osaan: **mitä puhuja sanoi**, **omat ehdotukset haastatteluihin** ja
+**epävarmat kohdat** (peittynyt teksti, puuttuva dia, luku jonka toteutumista ei kerrottu). Tapahtuman jälkeen Aino
+valitsee 2–3 havaintoa, jotka viedään haastatteluvalmisteluun. Esimerkki:
+[valmistelu/esimerkkiseminaari-2026-11-18.md](valmistelu/esimerkkiseminaari-2026-11-18.md).
+
 ## Säännöt, jotka pitävät avustajan rehellisenä
 - **Faktat vain [faktapankista](faktapankki.md).** Siellä on myös lista asioista, joita *ei* saa väittää.
 - **Hakukriteerit ovat tiedostossa**, ei agentin ohjeessa, joten niitä voi muuttaa yhdestä paikasta.

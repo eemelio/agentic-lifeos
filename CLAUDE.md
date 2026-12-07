@@ -20,6 +20,7 @@ Kieli: suomi (ellei Aino kirjoita muulla kielellä).
 | `suunnitelmat/viikot/YYYY-Www.md` | Viikkosuunnitelma ja sen lopussa viikkokatselmointi (ISO-viikko, esim. `2026-W46.md`). |
 | `lokit/paivat/YYYY-MM-DD.md` | Vapaamuotoinen päiväloki (energia, tehdyt asiat, havainnot). |
 | `pohjat/` | Pohjat viikkosuunnitelmalle, päivälokille ja alueen README:lle. |
+| `alueet/fyysinen-hyvinvointi/` | Liikunta, uni ja ravinto. Treeniohjelma ja -loki (`liikunta/`), ruokarungot, reseptit ja ruokaloki. |
 | `private/` | **Ei Gitissä** (`.gitignore`). Vain omalla koneella säilytettävä arkaluonteinen tieto. |
 | `.claude/skills/` | Toistuvat rutiinit skilleinä (esim. `viikkokatselmointi`). |
 | `docs/` | Arkkitehtuurin kuvaus. |
@@ -63,6 +64,11 @@ Kun Aino kertoo uutta alueesta, päivitä ensin alueen README ja sitten yhteenve
    alue, joka on jäänyt pitkään huomiotta.
 6. **Pienet muutokset.** Älä rakenna uusia järjestelmiä, kansioita tai rutiineja kysymättä.
 7. **Päivämäärät absoluuttisina.** Kirjoita aina `2026-11-10`, ei "eilen" tai "ensi viikolla".
+8. **Kalenteri:** jos kalenteriliitin on käytössä, lue sitä vapaasti, mutta **kysy aina ennen** kuin luot,
+   muutat tai poistat tapahtuman tai vastaat kutsuun. Älä kopioi tapahtumista kokouslinkkejä, pääsykoodeja tai
+   muiden ihmisten yhteystietoja repoon.
+9. **Lähde ja tulkinta erikseen.** Kun kirjaat tapahtuman, artikkelin tai diojen sisältöä, pidä erillään se, mitä
+   lähde sanoi, ja omat ehdotuksesi. Merkitse epävarmat kohdat (esim. peittynyt teksti, puuttuva dia).
 
 ## Tietosuoja
 
@@ -86,6 +92,12 @@ Repo on **ainoa totuuden lähde**. Sitä käyttää kaksi työtilaa (tarkemmin [
 | Työtila | Tehtävä |
 |---|---|
 | **Claude Code omalla koneella** | Viikkokatselmointi, suunnittelu yli elämänalueiden, paperilta tuonti, `private/`. |
-| **Claude Code -pilvisessiot** | Ajastettu aamuhaku ja hakemuskohtaiset sessiot työnhaussa. Kirjoittavat vain `alueet/tyo-ura/`-kansioon ja pushaavat itse. |
+| **Claude Code -pilvisessiot** | Rajattuja tehtäviä puhelimelta tai ajastettuna. Jokainen sessio kirjoittaa vain omaan kansioonsa ja pushaa itse (taulukko alla). |
 
-Pilvisessioiden työohje: [alueet/tyo-ura/tyonhaku/pilvisessio.md](alueet/tyo-ura/tyonhaku/pilvisessio.md).
+| Pilvisessio | Saa muokata | Työohje |
+|---|---|---|
+| Työnhaku: aamuhaku (ajastettu) ja hakemussessiot | `alueet/tyo-ura/` | [pilvisessio.md](alueet/tyo-ura/tyonhaku/pilvisessio.md) |
+| Ruoka ja liikunta | `alueet/fyysinen-hyvinvointi/` ja päiväloki | [ruokaloki.md](alueet/fyysinen-hyvinvointi/ruokaloki.md) |
+| Viikkokatselmointi (skill) | koko repo paitsi `private/` | [SKILL.md](.claude/skills/viikkokatselmointi/SKILL.md) |
+
+Pilvisessioilla ei ole `private/`-kansiota eikä pääsyä koneen tiedostoihin.

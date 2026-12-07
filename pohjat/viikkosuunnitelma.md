@@ -15,14 +15,25 @@
 ### <Alue>
 - [ ] 
 
+## Viikkoaikataulu
+<!-- Kiintopisteet: tapaamiset, menot ja deadlinet. Ruokarungot: alueet/fyysinen-hyvinvointi/ravinto.md.
+     Liikunta treeniohjelman mukaan. Parisuhde: yhteiset illat ja menot. -->
+| Päivä | Kiintopisteet | Liikunta | Parisuhde | Päivällinen |
+|---|---|---|---|---|
+| Ma | | | | |
+| Ti | | | | |
+| Ke | | | | |
+| To | | | | |
+| Pe | | | | |
+| La | | | | |
+| Su | | | | |
+
+**Lounaat:** 
+
 ## Rutiinit
 - [ ] <rutiini 1>
 - [ ] <rutiini 2>
 - [ ] <rutiini 3>
-
-## Kalenterin kiintopisteet
-<!-- Tapaamiset, menot ja deadlinet tällä viikolla -->
-- 
 
 ---
 

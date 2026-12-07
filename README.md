@@ -11,13 +11,21 @@
   wellbeing, health, relationship), each with short- and long-term goals and explicit links to the
   other areas. One activity often serves several areas, so they are planned together, not against each other.
 - **Weekly review as a Claude Code skill**: rate all ten areas 1–5, empty the inbox, pick at most
-  three priorities and 2–3 focus areas, write next week's plan, commit and push.
-- **Scheduled cloud agents** that run on weekday mornings, research new information against
-  criteria written in the repo, and push a report before 8 am.
+  three priorities and 2–3 focus areas, and build one weekly timetable with fixed appointments, exercise,
+  time together and dinners, so overlaps show up before the week starts. Runs on the computer or in the cloud.
+- **Cloud sessions with scoped write access**, usable from a phone. Each session reads what it needs but
+  writes only to its own folder: the scheduled morning job search writes to work, the food and exercise
+  session to physical wellbeing, and the weekly review to everything except `private/`.
+- **Food and exercise together** ([alueet/fyysinen-hyvinvointi/](alueet/fyysinen-hyvinvointi/README.md)): meal frames,
+  recipes and a cooking log next to a training plan and log, because the hardest training day shapes the menu.
+- **Calendar as input, not autopilot**: the assistant reads the calendar freely but asks before creating,
+  changing or deleting an event.
 - **A job search module** ([alueet/tyo-ura/tyonhaku/](alueet/tyo-ura/tyonhaku/README.md)): the morning agent screens
   new openings against the criteria, prepares questions for calls with recruiters and drafts applications
   from a fact bank of confirmed facts (including a list of things *not* to claim). **The person discusses each
   draft, decides what the application says and stands behind it.** Nothing is sent by the agent.
+- **From events to interviews**: notes from a conference or seminar keep what the speaker said apart from
+  the assistant's suggestions and from uncertain points, and the person picks 2–3 takeaways for interview prep.
 - **Inspect and adapt.** When an application does not lead to an offer, the person asks the recruiter for feedback
   and runs a short retrospective. Each retro ends in at least one concrete change to the search criteria, the fact bank,
   the writing guidelines or the system itself.

@@ -16,13 +16,17 @@ kerrallaan**, älä kaikkea kerralla.
    Käy läpi `alueet/tyo-ura/tyonhaku/hakemukset.md`, `ehdotukset.md` ja viikon `aamuhaut/`-raportit:
    ne kuuluvat Työ / ura -alueen katselmointiin. Tarkista myös, onko viikon hylkäyksistä palaute pyytämättä
    tai retro (`alueet/tyo-ura/tyonhaku/retrot/`) tekemättä, ja ehdota ne viikon tehtäviksi.
-1. Selvitä päivämäärä ja ISO-viikot: `date +%G-W%V` (kuluva) ja
-   `date -v+7d +%G-W%V` (seuraava, macOS). Jos on maanantai–keskiviikko, katselmoitava viikko on
+1. Selvitä päivämäärä ja ISO-viikot: `date +%G-W%V` (kuluva) ja seuraava viikko komennolla
+   `date -v+7d +%G-W%V 2>/dev/null || date -d '+7 days' +%G-W%V` (toimii sekä macOS:ssä että pilven Linuxissa). Jos on maanantai–keskiviikko, katselmoitava viikko on
    todennäköisesti edellinen – varmista Ainolta.
 2. Lue: `suunnitelmat/viikot/<katselmoitava viikko>.md` (jos on), `inbox/inbox.md`,
    `tavoitteet/2026.md` (tai kuluvan vuoden tiedosto), kaikki `alueet/*/README.md`, sekä
    `lokit/paivat/` -merkinnät katselmoitavalta viikolta.
-3. Jos kalenteriliitin on käytettävissä, hae katselmoitavan ja seuraavan viikon tapahtumat.
+3. Jos kalenteriliitin on käytettävissä, hae katselmoitavan ja seuraavan viikon tapahtumat (vain luku; ks. CLAUDE.md).
+   Muuten kysy kiintopisteet Ainolta vaiheessa 4.
+4. **Pilvessä:** katselmoinnin voi tehdä myös pilvisessiossa (esim. puhelimelta). Silloin `private/`-kansiota ja
+   koneen tiedostoja ei ole saatavilla: ohita ne äläkä etsi niitä. Pilvessä katselmointi saa muokata koko repoa
+   paitsi `private/`-kansiota.
 
 ## 1. Mennyt viikko
 
@@ -56,9 +60,13 @@ Aino hyväksyy, sitten siirrä rivit ja tyhjennä inbox (jätä otsikko ja ohjet
 2. Ehdota **2–3 painopistealuetta** viikolle (huomioi matalat arviot ja pitkään huomiotta jääneet
    alueet) ja 1–3 tehtävää kullekin. Suosi tekoja, jotka edistävät useaa aluetta kerralla
    ("Linkittyy"). Rutiinit tulevat mukaan automaattisesti omana osionaan.
-3. Listaa kalenterin kiintopisteet. Jos viikko näyttää ylibuukatulta, sano se suoraan ja ehdota
+3. Ehdota **ruokalista** rungon `alueet/fyysinen-hyvinvointi/ravinto.md` mukaan: mitkä illat ovat kiireisiä,
+   mikä päivä on raskain treeni (treeniohjelma) ja mitä ruokaa voi syödä kahdesti. Vaihtele ruokapankista.
+4. Listaa kalenterin kiintopisteet. Jos viikko näyttää ylibuukatulta, sano se suoraan ja ehdota
    mitä siirretään.
-4. Kun Aino hyväksyy, kirjoita `suunnitelmat/viikot/<seuraava viikko>.md` pohjasta.
+5. Kysy viikon **parisuhdeajat** (yhteiset illat ja menot). Kokoa kiintopisteet, liikunta, parisuhde ja
+   päivälliset pohjan viikkoaikatauluun ja nosta esiin päällekkäisyydet.
+6. Kun Aino hyväksyy, kirjoita `suunnitelmat/viikot/<seuraava viikko>.md` pohjasta.
 
 ## 5. Lopetus
 
