@@ -46,14 +46,16 @@ def hakemisto() -> Hakemisto:
 
 @mcp.tool()
 def hae_arkistosta(kysymys: str, tyyppi: list[str] | None = None, tyonantaja: str | None = None,
-                   vain_haastatteluun_johtaneet: bool = False, k: int = 5) -> str:
+                   vain_haastatteluun_johtaneet: bool = False, k: int = 5, arkisto_ensin: bool = True) -> str:
     """Hae käyttäjän työnhakuarkistosta (CV:t, hakemukset, ilmoitukset, haastattelumuistiinpanot, kotitehtävät,
     luonnokset, haastatteluvalmistelut, retrot) merkityksen ja sanojen perusteella. Toimii suomeksi ja englanniksi
     ristiin. Palauttaa asiakirjoittain parhaan tekstinpalan, lähteen (tiedosto ja sivu) ja metatiedot.
 
     Käytä kun teet hakemusta, CV:tä tai haastatteluvalmistelua: miten jokin kokemus on aiemmin kuvattu, mitä
     ilmoituksissa vaadittiin, mitä haastatteluissa kysyttiin. Rajaa tyypillä, kun kysymys koskee tiettyä
-    asiakirjatyyppiä (esim. "missä CV:issä" -> tyyppi=["cv"]); muuten repon luonnokset voivat täyttää tulokset.
+    asiakirjatyyppiä (esim. "missä CV:issä" -> tyyppi=["cv"]). Oletuksena alkuperäiset asiakirjat painottuvat
+    repon yhteenvetojen (valmistelu, muistiinpano, aamuhaku, luonnos) edelle, ja lähes samat palat (sama tarina
+    monessa CV:ssä) näytetään vain kerran.
 
     Args:
         kysymys: Luonnollinen kysymys tai hakusanat.
@@ -62,13 +64,15 @@ def hae_arkistosta(kysymys: str, tyyppi: list[str] | None = None, tyonantaja: st
         tyonantaja: Rajaa työnantajaan (osa nimestä riittää, esim. "HSL").
         vain_haastatteluun_johtaneet: Vain haut, joista päästiin haastatteluun (hakemukset.md:n mukaan).
         k: Tulosten määrä (asiakirjoja), oletus 5, enintään 20.
+        arkisto_ensin: False = repon valmistelut ja muistiinpanot samalla painolla kuin alkuperäiset asiakirjat.
     """
     tuntemattomat = [t for t in (tyyppi or []) if t not in TYYPIT]
     if tuntemattomat:
         return f"Tuntematon tyyppi: {', '.join(tuntemattomat)}. Sallitut: {', '.join(TYYPIT)}."
     try:
         tulokset = hakemisto().hae(kysymys, k=max(1, min(k, 20)), tyyppi=tyyppi or None, tyonantaja=tyonantaja,
-                                   haastattelu=True if vain_haastatteluun_johtaneet else None)
+                                   haastattelu=True if vain_haastatteluun_johtaneet else None,
+                                   arkisto_ensin=arkisto_ensin)
     except urllib.error.URLError:
         return "Ollama ei vastaa (http://localhost:11434). Käynnistä Ollama-sovellus ja yritä uudelleen."
     if not tulokset:

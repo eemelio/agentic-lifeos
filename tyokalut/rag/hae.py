@@ -35,6 +35,11 @@ minulla minulle mukaan joka jotka joita johon joihin sitä se ne nämä tämä t
 how what which where when who whom why did do does i my me the a an and or of to in on for with was were is are
 """.split())
 PALOJA_PER_TAPA = 50
+# Repon yhteenvedot ja valmistelut toistavat arkiston sisältöä. Kerroin RRF-pisteisiin, jotta arkiston alkuperäiset
+# asiakirjat (CV:t, hakemukset, ilmoitukset, haastattelumuistiinpanot) nousevat ensin. Puuttuva tyyppi = 1.0.
+TYYPPIKERTOIMET = {"valmistelu": 0.5, "muistiinpano": 0.5, "aamuhaku": 0.4, "luonnos": 0.7}
+# Lähes sama pala (sama tarina eri CV:ssä): jos kosinisamankaltaisuus jo valittuun on yli kynnyksen, ohitetaan.
+SAMANKALTAISUUSKYNNYS = 0.93
 
 
 @dataclass
@@ -58,6 +63,7 @@ class Hakemisto:
         rivit = self.db.execute("SELECT id, vektori FROM palat WHERE vektori IS NOT NULL").fetchall()
         self.idt = np.array([r[0] for r in rivit])
         self.matriisi = np.vstack([np.frombuffer(r[1], dtype=np.float32) for r in rivit])
+        self.rivi = {int(pid): i for i, pid in enumerate(self.idt)}
 
     @classmethod
     def asetuksista(cls, polku: Path) -> "Hakemisto":
@@ -122,7 +128,10 @@ class Hakemisto:
     # ------------------------------------------------------------ julkinen rajapinta
 
     def hae(self, kysymys: str, k: int = 5, tapa: str = "hybridi", tyyppi: list[str] | None = None,
-            tyonantaja: str | None = None, haastattelu: bool | None = None) -> list[Tulos]:
+            tyonantaja: str | None = None, haastattelu: bool | None = None, arkisto_ensin: bool = True,
+            poista_toistot: bool = True) -> list[Tulos]:
+        """arkisto_ensin: painota alkuperäisiä asiakirjoja repon yhteenvetojen edelle (TYYPPIKERTOIMET).
+        poista_toistot: ohita tulos, jonka pala on lähes sama kuin jo valitun (SAMANKALTAISUUSKYNNYS)."""
         sallitut = self._sallitut(tyyppi, tyonantaja, haastattelu)
         listat = []
         if tapa in ("hybridi", "vektori"):
@@ -134,14 +143,28 @@ class Hakemisto:
             for sija, pid in enumerate(lista):
                 pisteet[pid] = pisteet.get(pid, 0.0) + PAINOT[nimi] / (RRF_K + sija + 1)
 
+        rivit = {}
+        if pisteet:
+            ph = ",".join("?" * len(pisteet))
+            for rr in self.db.execute(
+                    "SELECT p.id, a.polku, p.sivu, p.teksti, a.tyonantaja, a.rooli, a.tyyppi, a.tila, a.haastattelu "
+                    f"FROM palat p JOIN asiakirjat a ON a.id = p.asiakirja_id WHERE p.id IN ({ph})", list(pisteet)):
+                rivit[rr[0]] = rr[1:]
+        if arkisto_ensin:
+            pisteet = {pid: p * TYYPPIKERTOIMET.get(rivit[pid][5], 1.0) for pid, p in pisteet.items()}
+
         tulokset: list[Tulos] = []
         nahdyt: set[str] = set()
+        valitut: list[np.ndarray] = []
         for pid, p in sorted(pisteet.items(), key=lambda x: -x[1]):
-            r = self.db.execute(
-                "SELECT a.polku, p.sivu, p.teksti, a.tyonantaja, a.rooli, a.tyyppi, a.tila, a.haastattelu "
-                "FROM palat p JOIN asiakirjat a ON a.id = p.asiakirja_id WHERE p.id = ?", (pid,)).fetchone()
+            r = rivit[pid]
             if r[0] in nahdyt:
                 continue
+            if poista_toistot and pid in self.rivi:
+                v = self.matriisi[self.rivi[pid]]
+                if any(float(v @ w) > SAMANKALTAISUUSKYNNYS for w in valitut):
+                    continue
+                valitut.append(v)
             nahdyt.add(r[0])
             tulokset.append(Tulos(*r, pisteet=p))
             if len(tulokset) == k:
@@ -158,9 +181,12 @@ def main() -> None:
     ap.add_argument("--tyyppi", action="append", help="esim. hakemus, cv, ilmoitus (voi toistaa)")
     ap.add_argument("--tyonantaja")
     ap.add_argument("--haastattelu", action="store_true", help="vain haastatteluun johtaneet haut")
+    ap.add_argument("--ei-painotusta", action="store_true", help="älä painota arkistoa repon yhteenvetojen edelle")
+    ap.add_argument("--salli-toistot", action="store_true", help="älä poista lähes samoja paloja")
     a = ap.parse_args()
     h = Hakemisto.asetuksista(a.asetukset)
-    for i, t in enumerate(h.hae(a.kysymys, a.k, a.tapa, a.tyyppi, a.tyonantaja, True if a.haastattelu else None), 1):
+    for i, t in enumerate(h.hae(a.kysymys, a.k, a.tapa, a.tyyppi, a.tyonantaja, True if a.haastattelu else None,
+                                not a.ei_painotusta, not a.salli_toistot), 1):
         merkki = {1: "haastattelu", 0: "ei haastattelua"}.get(t.haastattelu, "")
         print(f"\n{i}. {t.polku} (s. {t.sivu}) [{t.tyyppi}; {t.tyonantaja or '-'}; {t.tila or '-'} {merkki}]")
         print("   " + t.teksti[:400].replace("\n", " ") + ("…" if len(t.teksti) > 400 else ""))

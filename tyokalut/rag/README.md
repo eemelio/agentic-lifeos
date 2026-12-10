@@ -9,7 +9,7 @@ on yksi SQLite-tiedosto.
 | Tiedosto | Tehtävä |
 |---|---|
 | `indeksoi.py` | Poimii tekstin (pdf, docx, odt, txt, md), pilkkoo sen noin 800 merkin paloiksi 100 merkin limityksellä, liittää metatiedot ja laskee upotukset. Uudelleenajo käsittelee vain muuttuneet tiedostot. |
-| `hae.py` | Hybridihaku: vektorihaku (bge-m3) + sanahaku (FTS5, BM25; pitkistä sanoista etuliitehaku vartalolla suomen taivutuksen takia). Tulokset yhdistetään RRF:llä (sanahaun paino 0,5) ja palautetaan asiakirjoittain. Suodattimet: `--tyyppi`, `--tyonantaja`, `--haastattelu`. |
+| `hae.py` | Hybridihaku: vektorihaku (bge-m3) + sanahaku (FTS5, BM25; pitkistä sanoista etuliitehaku vartalolla suomen taivutuksen takia). Tulokset yhdistetään RRF:llä (sanahaun paino 0,5) ja palautetaan asiakirjoittain. Alkuperäiset asiakirjat painottuvat repon yhteenvetojen edelle (`TYYPPIKERTOIMET`), ja lähes samat palat (kosini > 0,93, sama tarina monessa CV:ssä) näytetään vain kerran. Suodattimet: `--tyyppi`, `--tyonantaja`, `--haastattelu`. |
 | `arvioi.py` | Laadun mittaus testikysymyksillä: hit@5 ja MRR@10 kolmella tavalla (sana, vektori, hybridi). |
 | `mcp_palvelin.py` | MCP-palvelin (stdio) Claude Codelle: työkalut `hae_arkistosta(kysymys, tyyppi, tyonantaja, vain_haastatteluun_johtaneet, k)` ja `listaa_lahteet()`. |
 
@@ -79,6 +79,7 @@ Intel Macilla `cryptography`-paketin uusimmasta versiosta ei ole valmista pakett
 | sanahaku | 71 % | 0,47 |
 | vektorihaku | 79 % | 0,53 |
 | **hybridi** | **86 %** | **0,57** |
+| **hybridi + arkisto ensin + toistojen poisto** | **86 %** | **0,75** |
 
 Havaintoja: monikielinen malli löytää englanninkielisen lähteen suomenkielisellä kysymyksellä ja päinvastoin. Sanahaku
 ilman vartalohakua jäi 36 %:iin, koska suomen taivutusmuodot eivät osu. Toistuva sisältö (sama tarina CV:ssä,
