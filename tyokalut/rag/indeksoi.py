@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pypdf>=5", "python-docx>=1.1", "odfpy>=1.4", "numpy>=1.26"]
+# dependencies = ["pypdf>=5", "python-docx>=1.1", "python-pptx>=1.0", "odfpy>=1.4", "numpy>=1.26"]
 # ///
 """Hakemusarkiston indeksointi paikalliseen RAG-hakuun.
 
@@ -63,6 +63,21 @@ def poimi_docx(polku: Path) -> list[tuple[int, str]]:
     return [(1, "\n\n".join(osat))]
 
 
+def poimi_pptx(polku: Path) -> list[tuple[int, str]]:
+    from pptx import Presentation
+
+    sivut = []
+    for i, dia in enumerate(Presentation(str(polku)).slides, 1):
+        osat = []
+        for muoto in dia.shapes:
+            if muoto.has_text_frame:
+                osat.append(muoto.text_frame.text)
+            elif getattr(muoto, "has_table", False) and muoto.has_table:
+                osat += [" | ".join(c.text for c in r.cells) for r in muoto.table.rows]
+        sivut.append((i, "\n\n".join(o for o in osat if o.strip())))
+    return sivut
+
+
 def poimi_odt(polku: Path) -> list[tuple[int, str]]:
     from odf import teletype
     from odf.opendocument import load
@@ -83,7 +98,7 @@ def poimi_teksti(polku: Path) -> list[tuple[int, str]]:
     return [(1, "")]
 
 
-POIMIJAT = {"pdf": poimi_pdf, "docx": poimi_docx, "odt": poimi_odt, "txt": poimi_teksti, "md": poimi_teksti}
+POIMIJAT = {"pdf": poimi_pdf, "docx": poimi_docx, "pptx": poimi_pptx, "odt": poimi_odt, "txt": poimi_teksti, "md": poimi_teksti}
 
 # ---------------------------------------------------------------- pilkkominen
 
@@ -196,7 +211,8 @@ def yhdista_hakuun(tyonantaja: str | None, rooli: str | None, haut: list[Haku],
     return max(ehdokkaat, key=lambda h: h.haastattelu)
 
 
-def tyyppi(polku: Path, suhteellinen: Path, tyonantaja: str | None = None, rooli: str | None = None) -> str:
+def tyyppi(polku: Path, suhteellinen: Path, tyonantaja: str | None = None, rooli: str | None = None,
+           haun_rooli: str | None = None) -> str:
     n = polku.name.lower()
     osat = [o.lower() for o in suhteellinen.parts]
     if polku.suffix == ".md":
@@ -215,6 +231,8 @@ def tyyppi(polku: Path, suhteellinen: Path, tyonantaja: str | None = None, rooli
         return "liite"
     if re.search(r"motivaatio|arvio|assessment", n):
         return "arviointi"
+    if re.search(r"gradu|thesis|tutkielma|opintosuoritus|todistus_tutkinto", n):
+        return "koulutus"
     # Ilmoitus on usein tallennettu roolin nimellä: "<rooli> - <työnantaja>.pdf" tai "<rooli> @ <työnantaja>.pdf".
     if rooli and len(sanat(rooli) & sanat(polku.stem)) >= max(1, len(sanat(rooli)) // 2):
         return "ilmoitus"
@@ -224,7 +242,13 @@ def tyyppi(polku: Path, suhteellinen: Path, tyonantaja: str | None = None, rooli
         return "haastattelu"
     if re.search(r"assignment|assigment|case|principles|kokonaisarkkitehtuuri", n + " " + " ".join(osat)):
         return "tehtava"
+    # Ilman roolikansiota: tiedostonimi = haun rooli hakemukset.md:ssä (esim. "Director of Engineering, Health OS.docx").
+    if haun_rooli and len(sanat(haun_rooli) & sanat(polku.stem)) >= max(1, len(sanat(haun_rooli)) // 2):
+        return "ilmoitus"
     return "muu"
+
+
+KAAREKANSIOT = {"Hakemukset 2025", "Applications_Drivesta"}  # kansiot, joiden alla on työnantajakansioita
 
 
 def tyonantaja_ja_rooli(suhteellinen: Path, lahde_nimi: str) -> tuple[str | None, str | None]:
@@ -236,7 +260,7 @@ def tyonantaja_ja_rooli(suhteellinen: Path, lahde_nimi: str) -> tuple[str | None
                 slug = osat[i + 1]
                 return slug.split("-")[0].capitalize(), " ".join(slug.split("-")[1:])
         return None, None
-    if osat and osat[0] == "Hakemukset 2025":
+    if osat and osat[0] in KAAREKANSIOT:
         osat = osat[1:]
     if not osat:
         return None, None
@@ -329,6 +353,17 @@ def main() -> int:
     db.execute("INSERT OR REPLACE INTO tiedot VALUES ('malli', ?)", (up["malli"],))
 
     kaikki = tiedostot(asetukset)
+    # Kansiokohtainen haku: jos jonkin kansion tiedoston nimi vastaa haun roolia (yleensä ilmoitus), sama haku
+    # koskee kansion muita tiedostoja (CV, kirje), joiden nimessä roolia ei ole.
+    kansion_haku: dict[Path, Haku] = {}
+    for lahde, juuri, p in kaikki:
+        suht = p.relative_to(juuri)
+        tyonantaja, rooli = tyonantaja_ja_rooli(suht, lahde)
+        if tyonantaja and not rooli:
+            ehdokas = yhdista_hakuun(tyonantaja, p.stem, haut, aliakset,
+                                     aiempi=lahde != "tyo-ura" and suht.parts[0] == "Hakemukset 2025")
+            if ehdokas and sanat(ehdokas.rooli) & sanat(p.stem):
+                kansion_haku[p.parent] = ehdokas
     if a.vain:
         kaikki = kaikki[: a.vain]
     rap = Raportti()
@@ -342,11 +377,14 @@ def main() -> int:
         nahdyt.add(polku)
         tiiviste = hashlib.sha256(p.read_bytes()).hexdigest()
         tyonantaja, rooli = tyonantaja_ja_rooli(suht, lahde)
-        haku = yhdista_hakuun(tyonantaja, rooli, haut, aliakset,
+        # Ilman roolikansiota rooli päätellään tiedostonimestä (esim. "Engineering Director, Media Engineering.docx").
+        haku = yhdista_hakuun(tyonantaja, rooli or p.stem, haut, aliakset,
                               aiempi=lahde != "tyo-ura" and suht.parts[0] == "Hakemukset 2025")
+        if not rooli and p.parent in kansion_haku and not (haku and sanat(haku.rooli) & sanat(p.stem)):
+            haku = kansion_haku[p.parent]
         if tyonantaja and not haku:
             rap.ilman_lopputulosta.add(tyonantaja)
-        meta = dict(lahde=lahde, tyonantaja=tyonantaja, rooli=rooli, tyyppi=tyyppi(p, suht, tyonantaja, rooli),
+        meta = dict(lahde=lahde, tyonantaja=tyonantaja, rooli=rooli, tyyppi=tyyppi(p, suht, tyonantaja, rooli, haku.rooli if haku else None),
                     tila=haku.tila if haku else None, haastattelu=int(haku.haastattelu) if haku else None,
                     paiva=paivamaara(p))
 

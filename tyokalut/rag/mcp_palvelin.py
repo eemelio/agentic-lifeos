@@ -27,7 +27,7 @@ from mcp.server.fastmcp import FastMCP  # noqa: E402
 from hae import Hakemisto  # noqa: E402
 
 TYYPIT = ["cv", "hakemus", "ilmoitus", "haastattelu", "tehtava", "luonnos", "valmistelu", "retro", "aamuhaku",
-          "muistiinpano", "liite", "arviointi", "muu"]
+          "muistiinpano", "liite", "arviointi", "koulutus", "muu"]
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--asetukset", required=True, type=Path)
@@ -48,7 +48,7 @@ def hakemisto() -> Hakemisto:
 def hae_arkistosta(kysymys: str, tyyppi: list[str] | None = None, tyonantaja: str | None = None,
                    vain_haastatteluun_johtaneet: bool = False, k: int = 5, arkisto_ensin: bool = True) -> str:
     """Hae käyttäjän työnhakuarkistosta (CV:t, hakemukset, ilmoitukset, haastattelumuistiinpanot, kotitehtävät,
-    luonnokset, haastatteluvalmistelut, retrot) merkityksen ja sanojen perusteella. Toimii suomeksi ja englanniksi
+    luonnokset, haastatteluvalmistelut, retrot, gradu) merkityksen ja sanojen perusteella. Toimii suomeksi ja englanniksi
     ristiin. Palauttaa asiakirjoittain parhaan tekstinpalan, lähteen (tiedosto ja sivu) ja metatiedot.
 
     Käytä kun teet hakemusta, CV:tä tai haastatteluvalmistelua: miten jokin kokemus on aiemmin kuvattu, mitä
@@ -60,7 +60,7 @@ def hae_arkistosta(kysymys: str, tyyppi: list[str] | None = None, tyonantaja: st
     Args:
         kysymys: Luonnollinen kysymys tai hakusanat.
         tyyppi: Rajaa asiakirjatyyppeihin: cv, hakemus, ilmoitus, haastattelu, tehtava, luonnos, valmistelu,
-            retro, aamuhaku, muistiinpano, liite, arviointi, muu.
+            retro, aamuhaku, muistiinpano, liite, arviointi, koulutus (esim. gradu), muu.
         tyonantaja: Rajaa työnantajaan (osa nimestä riittää, esim. "HSL").
         vain_haastatteluun_johtaneet: Vain haut, joista päästiin haastatteluun (hakemukset.md:n mukaan).
         k: Tulosten määrä (asiakirjoja), oletus 5, enintään 20.
